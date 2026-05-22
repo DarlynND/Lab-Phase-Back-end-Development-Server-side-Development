@@ -1,0 +1,29 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: wokatroc-db
+    environment:
+      POSTGRES_USER: wokatroc
+      POSTGRES_PASSWORD: wokatroc
+      POSTGRES_DB: wokatroc
+    ports:
+      - "5433:5432"
+    volumes:
+      - wokatroc_gmc_pg:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U wokatroc -d wokatroc"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  adminer:
+    image: adminer:latest
+    container_name: wokatroc-adminer
+    ports:
+      - "8080:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  wokatroc_gmc_pg:

@@ -1,0 +1,102 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum ProductCondition {
+  neuf
+  reconditionne
+}
+
+enum OrderStatus {
+  en_preparation
+  expedie
+  livre
+  annule
+}
+
+enum PaymentMethod {
+  card
+  momo
+}
+
+model Product {
+  id          String           @id
+  name        String
+  brand       String
+  price       Float
+  oldPrice    Float?
+  image       String
+  images      Json
+  category    String
+  description String
+  condition   ProductCondition
+  rating      Int
+  variants    Json?
+  stock       Int
+  createdAt   DateTime         @default(now())
+
+  orderItems OrderItem[]
+}
+
+model Carrier {
+  id          String @id
+  name        String
+  price       Float
+  description String
+
+  orders Order[]
+}
+
+model Order {
+  id            String        @id
+  date          DateTime
+  contact       Json
+  carrierId     String
+  carrierPrice  Float
+  paymentMethod PaymentMethod
+  subtotal      Float
+  shipping      Float
+  total         Float
+  status        OrderStatus   @default(en_preparation)
+
+  carrier Carrier       @relation(fields: [carrierId], references: [id])
+  items   OrderItem[]
+  history OrderHistory[]
+}
+
+model OrderItem {
+  id        Int     @id @default(autoincrement())
+  orderId   String
+  productId String
+  name      String
+  image     String
+  price     Float
+  qty       Int
+  variant   String?
+
+  order   Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  product Product @relation(fields: [productId], references: [id])
+}
+
+model OrderHistory {
+  id      Int         @id @default(autoincrement())
+  orderId String
+  at      DateTime
+  status  OrderStatus
+  note    String?
+
+  order Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
+}
+
+model ContactMessage {
+  id        Int      @id @default(autoincrement())
+  name      String
+  email     String
+  message   String
+  createdAt DateTime @default(now())
+}
